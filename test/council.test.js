@@ -33,6 +33,15 @@ test("popupsClosed waits while a dialog or the payment frame is open, then resol
   assert.strictEqual(done, true, "back once nothing has been open for 1.5 s");
 });
 
+test("fetches same-origin, as the council's permits page refuses cors fetches", async () => {
+  const w = setup(), seen = [];
+  w.fetch = async (p, opt) => { seen.push(opt); return { status: 200, url: "https://parkingpermits.lewisham.gov.uk" + p, text: async () => "ok" }; };
+  const r = await w.__vbCouncil.fetch({ path: "/Home/ApplicantPermits" });
+  assert.strictEqual(r.body, "ok");
+  assert.strictEqual(seen[0].mode, "same-origin");
+  assert.strictEqual(seen[0].credentials, "same-origin");
+});
+
 test("a hidden dialog left in the page doesn't hold it open", async () => {
   const w = setup(), d = w.document;
   const modal = d.createElement("div"); modal.className = "modal fade"; modal.style.display = "none";

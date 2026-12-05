@@ -10,7 +10,7 @@
     if (blockedPage()) throw new Error("blocked");
     const path = String(req.path || "");
     if (!path.startsWith("/") || path.startsWith("//")) throw new Error("bad path");
-    const res = await fetch(path, { method: req.method || "GET", headers: req.headers || {}, body: req.body == null ? null : req.body, credentials: "same-origin", redirect: "follow", cache: "no-store" });
+    const res = await fetch(path, { method: req.method || "GET", headers: req.headers || {}, body: req.body == null ? null : req.body, mode: "same-origin", credentials: "same-origin", redirect: "follow", cache: "no-store" });
     return { status: res.status, url: res.url, body: await res.text() };
   }
 

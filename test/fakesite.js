@@ -54,7 +54,8 @@ function fakeSite(w, { nonEnforced = false, zone = null, loggedOut = false, mult
     calls.push({ m, path: u.pathname, body: opt.body || "" });
     if (loggedOut) return reply(`<form action="/Account/Login"><input type="password"></form>`, { url: BASE + "/Account/Login?ReturnUrl=" + encodeURIComponent(u.pathname) });
     const at = (x) => u.pathname === x;
-    if (at("/Home/ApplicantPermits")) return reply(permitsPage(), { url: u.href });
+    // As the live site does (Dec 2026): a fetch in the default cors mode is sent to Access denied.
+    if (at("/Home/ApplicantPermits")) return opt.mode === "same-origin" ? reply(permitsPage(), { url: u.href }) : reply(`<h2 class="text-danger">Access denied </h2>`, { url: BASE + "/Error/AccessDenied" });
     if (at("/Permit/Details")) return reply(detailsPage(u.searchParams.get("permitId")), { url: u.href });
     if (at("/Home/ApplicantVehicles")) return reply(vehiclesPage(), { url: u.href });
     if (at("/Permit/CancelVoucherConfirmationPopup")) return reply(fx("cancel-popup.html").replace("xd771d26b887ce0ee", u.searchParams.get("permitVehicleId")), { url: u.href });
