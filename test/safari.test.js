@@ -58,7 +58,7 @@ test("the project copies the extension and has its own version, which release-pl
   const config = JSON.parse(read(REPO, "release-please-config.json")).packages["apps/safari"];
   assert.strictEqual(config.component, "safari");
   assert.deepStrictEqual(config["extra-files"], [{ type: "generic", path: "project.yml" }]);
-  assert.strictEqual(JSON.parse(read(REPO, ".release-please-manifest.json"))["apps/safari"], VERSION);
+  assert.strictEqual(JSON.parse(read(REPO, ".release-please-manifest.safari.json"))["apps/safari"], VERSION);
   const versions = yml.match(/CFBundleShortVersionString: (.+)/g);
   assert.deepStrictEqual(versions, ["CFBundleShortVersionString: $(MARKETING_VERSION)", "CFBundleShortVersionString: $(MARKETING_VERSION)"]);
   assert.doesNotMatch(yml, /VB_VERSION|INFOPLIST_PREPROCESS/, "nothing reads manifest.json's version");

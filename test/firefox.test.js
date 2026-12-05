@@ -25,7 +25,7 @@ test("the Firefox manifest has Firefox's own version, which release-please keeps
   const config = JSON.parse(fs.readFileSync(path.join(ROOT, "release-please-config.json"), "utf8")).packages["apps/firefox"];
   assert.equal(config.component, "firefox");
   assert.deepEqual(config["extra-files"], [{ type: "json", path: "version.json", jsonpath: "$.version" }]);
-  assert.equal(JSON.parse(fs.readFileSync(path.join(ROOT, ".release-please-manifest.json"), "utf8"))["apps/firefox"], v);
+  assert.equal(JSON.parse(fs.readFileSync(path.join(ROOT, ".release-please-manifest.firefox.json"), "utf8"))["apps/firefox"], v);
 });
 
 test("the Firefox manifest drops Chrome-only keys and adds the gecko settings", () => {

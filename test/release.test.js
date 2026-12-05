@@ -11,7 +11,8 @@ const { CommitExclude } = require("release-please/build/src/util/commit-exclude"
 const ROOT = path.join(__dirname, "..");
 const read = (p) => fs.readFileSync(path.join(ROOT, p), "utf8");
 const config = JSON.parse(read("release-please-config.json"));
-const manifest = JSON.parse(read(".release-please-manifest.json"));
+// Every platform's version, from its own manifest (.release-please-manifest.<component>.json).
+const manifest = Object.assign({}, ...Object.values(config.packages).map((c) => JSON.parse(read(`.release-please-manifest.${c.component}.json`))));
 let lib, dep, tfr;
 test.before(async () => {
   lib = await import("../scripts/lib/release-paths.mjs");
@@ -28,6 +29,19 @@ test("four platforms, each released on its own, as <platform>-v<version>, throug
   assert.equal(config["tag-separator"], "-");
   assert.equal(config["include-v-in-tag"], true);
   assert.match(config["bootstrap-sha"], /^f3dc7ef[0-9a-f]{33}$/, "chore(release): 0.13.2");
+});
+
+test("each platform has its own manifest holding only its version, so release pull requests never edit the same file", () => {
+  assert.ok(!fs.existsSync(path.join(ROOT, ".release-please-manifest.json")), "no shared manifest");
+  const ps = lib.platforms(config);
+  assert.deepEqual(ps.map((p) => p.component), ["chrome", "firefox", "safari", "ios"]);
+  for (const p of ps) {
+    assert.equal(p.manifest, `.release-please-manifest.${p.component}.json`);
+    assert.deepEqual(Object.keys(JSON.parse(read(p.manifest))), [p.path], p.manifest);
+  }
+  const script = read("scripts/release-please.mjs");
+  assert.match(script, /Manifest\.fromManifest\(github, [^,]+, "release-please-config\.json", p\.manifest, \{\}, p\.path\)/, "each run limited to one platform and its manifest");
+  assert.ok(script.indexOf("createReleases()") < script.indexOf("createPullRequests()"), "every platform tags before any opens a pull request");
 });
 
 test("releases start as drafts with their tags, and are published once their files are attached (immutable releases)", () => {

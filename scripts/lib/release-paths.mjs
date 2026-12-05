@@ -13,6 +13,10 @@ export const MARK = "_additional-path_";
 export const releaseBranch = (component, target = "main") => `release-please--branches--${target}--components--${component}`;
 
 export const loadConfig = (file = CONFIG) => JSON.parse(readFileSync(file, "utf8"));
+// Each platform's version lives in its own manifest, so release pull requests never edit the same file.
+export const manifestFile = (component) => `.release-please-manifest.${component}.json`;
+// [{ path, component, manifest }], in the config's order.
+export const platforms = (config) => Object.entries(config.packages).map(([p, c]) => ({ path: p, component: c.component, manifest: manifestFile(c.component) }));
 const under = (file, p) => file === p || file.startsWith(`${p}/`);
 
 // { component: { path, additional, exclude } }

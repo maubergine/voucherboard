@@ -6,7 +6,9 @@ App Store steps are in [APP_STORE.md](APP_STORE.md).
 Each platform releases on its own, with its own version, changelog and tag, through
 [release-please](https://github.com/googleapis/release-please) in manifest mode, driven by
 [Conventional Commits](https://www.conventionalcommits.org/) on `main`. The workflow is `.github/workflows/release.yml`;
-the config is `release-please-config.json`, and each platform's current version is in `.release-please-manifest.json`.
+the config is `release-please-config.json`, and each platform's current version is in its own manifest,
+`.release-please-manifest.<platform>.json`. `scripts/release-please.mjs` runs release-please once per platform, so
+release pull requests never edit the same file and never conflict.
 Release-please never pushes to `main`: every release is a pull request the owner merges.
 
 | Platform | Component and tag | Version file | Changelog | Release files |
@@ -84,7 +86,7 @@ ends up.
      published at once);
    - opens or updates one release pull request per platform with unreleased `fix:`, `feat:` or breaking commits,
      titled `chore(main): release <platform> X.Y.Z`. It bumps that platform's version file, its changelog and
-     `.release-please-manifest.json`, and nothing else.
+     `.release-please-manifest.<platform>.json`, and nothing else.
 3. The owner merges a release pull request when that platform should ship. Several can wait open at once.
 4. That merge's run tags `<platform>-vX.Y.Z`. For Chrome and Firefox, a job builds the files from the tag, attaches
    them with `SHA256SUMS` and publishes the release; Safari's are built and attached by `safari-release.yml`, after
