@@ -226,13 +226,15 @@
     const t0 = Date.now();
     let res;
     try {
-      res = await (api.transport || fetch)(path, { method, body, headers, credentials: "same-origin", redirect: "follow", cache: "no-store" });
+      // mode "same-origin": the council sends fetches in the default cors mode to /Error/AccessDenied for its permits page (seen Dec 2026).
+      res = await (api.transport || fetch)(path, { method, body, headers, mode: "same-origin", credentials: "same-origin", redirect: "follow", cache: "no-store" });
     } catch (e) {
       entry.error = String(e && e.message || e);
       throw new PortalError("Couldn't reach the council site. Check your connection.");
     }
     Object.assign(entry, { status: res.status, finalUrl: res.url, ms: Date.now() - t0 });
     if (/\/Account\/Login/i.test(res.url)) throw new PortalError("You've been logged out of the council site. Log in again, then reopen Voucherboard.");
+    if (/\/Error\/AccessDenied/i.test(res.url)) throw new PortalError("The council site refused access to one of its pages.");
     if (!res.ok) throw new PortalError(`The council site returned an error (${res.status}).`);
     return res;
   }

@@ -108,7 +108,7 @@ function fakeFetch(routes) {
   const calls = [];
   globalThis.fetch = async (p, opt = {}) => {
     const u = new URL(p, "https://parkingpermits.lewisham.gov.uk/"), m = (opt.method || "GET").toUpperCase();
-    calls.push({ m, path: u.pathname, body: opt.body || "", headers: opt.headers || {} });
+    calls.push({ m, path: u.pathname, body: opt.body || "", headers: opt.headers || {}, mode: opt.mode });
     const r = routes[m + " " + u.pathname];
     if (!r) throw new Error("unexpected " + m + " " + u.pathname);
     const { body = "", json, url = u.href } = typeof r === "function" ? r(u, opt) : r;
@@ -117,6 +117,23 @@ function fakeFetch(routes) {
   P.GAP_MS = 0;
   return calls;
 }
+
+// The live site (Dec 2026) sends fetches in the default cors mode for its permits page to Access denied.
+const DENIED = { body: '<h2 class="text-danger">Access denied </h2>', url: "https://parkingpermits.lewisham.gov.uk/Error/AccessDenied" };
+
+test("reads permits with same-origin fetches, which the council's permits page allows", async () => {
+  const page = fs.readFileSync(path.join(__dirname, "fixtures", "applicant-permits.html"), "utf8");
+  const calls = fakeFetch({ "GET /Home/ApplicantPermits": (u, opt) => (opt.mode === "same-origin" ? { body: page } : DENIED) });
+  const permits = await P.loadPermits();
+  assert.ok(permits.length > 0);
+  assert.deepStrictEqual(permits.map((p) => p.id), P.parsePermits(doc("applicant-permits.html")).map((p) => p.id));
+  assert.strictEqual(calls[0].mode, "same-origin");
+});
+
+test("says so when the council refuses a page, rather than reading it as empty", async () => {
+  fakeFetch({ "GET /Home/ApplicantPermits": DENIED });
+  await assert.rejects(P.loadPermits(), (e) => e instanceof P.PortalError && /refused access/.test(e.message));
+});
 
 test("cancels with the popup's token", async () => {
   const calls = fakeFetch({

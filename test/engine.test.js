@@ -39,7 +39,7 @@ async function setup({ plan = null, live = false, noTerms = false, multi = false
       if (cmd === "store.get") return copy(storage[args.key]);
       if (cmd === "store.set") { storage[args.key] = copy(args.value); return null; }
       if (cmd === "council.fetch") {
-        const r = await site.fetch(args.path, { method: args.method, body: args.body });
+        const r = await site.fetch(args.path, { method: args.method, body: args.body, mode: "same-origin" }); // as council.js fetches
         let body = await r.text();
         if (!body) { try { body = JSON.stringify(await r.json()); } catch (e) { body = ""; } }
         return { status: r.status, url: r.url, body };
