@@ -53,8 +53,13 @@ test("each platform's version file holds its manifest version", () => {
     assert.match(read(f), /^ {4}MARKETING_VERSION: "[\d.]+" # x-release-please-version$/m, f);
 });
 
-test("every platform starts at 0.13.2, the last shared version, with no version forced", () => {
-  assert.deepEqual(new Set(Object.values(manifest)), new Set(["0.13.2"]));
+test("no platform is below 0.13.2, the last shared version, and none has a version forced", () => {
+  const n = (v) => v.split(".").map(Number);
+  for (const [p, v] of Object.entries(manifest)) {
+    assert.match(v, /^\d+\.\d+\.\d+$/, p);
+    const [a, b, c] = n(v);
+    assert.ok(a > 0 || b > 13 || (b === 13 && c >= 2), `${p} ${v}`);
+  }
   for (const c of Object.values(config.packages)) assert.equal(c["release-as"], undefined, c.component);
 });
 
