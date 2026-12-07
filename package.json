@@ -19,7 +19,7 @@
     "release:dry-run": "node scripts/release-please.mjs --dry-run"
   },
   "devDependencies": {
-    "@commitlint/cli": "21.2.4",
+    "@commitlint/cli": "21.3.0",
     "@commitlint/config-conventional": "21.2.4",
     "jsdom": "31.0.1",
     "release-please": "17.11.2",
