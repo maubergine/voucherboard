@@ -23,6 +23,6 @@
     "@commitlint/config-conventional": "21.2.4",
     "jsdom": "31.0.1",
     "release-please": "17.11.2",
-    "web-ext": "10.8.0"
+    "web-ext": "10.9.0"
   }
 }
